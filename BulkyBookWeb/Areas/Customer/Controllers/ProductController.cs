@@ -2,19 +2,20 @@
 using BulkyBook.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BulkyBookWeb.Controllers
+namespace BulkyBookWeb.Areas.Customer.Controllers
 {
-    public class CategoryController : Controller
+    [Area("Customer")]
+    public class ProductController : Controller
     {
-        private readonly ICategoryService _categoryService;
-        public CategoryController(ICategoryService categoryService)
+        private readonly IProductService _productService;
+        public ProductController(IProductService productService)
         {
-            _categoryService = categoryService;
+            _productService = productService;
         }
         public async Task<IActionResult> Index()
         {
-            var categories = await _categoryService.GetAllCategoriesAsync();
-            return View(categories);
+            var products = await _productService.GetAllProductsAsync();
+            return View(products);
         }
 
         public async Task<IActionResult> Create()
@@ -25,24 +26,14 @@ namespace BulkyBookWeb.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Create")]
-        public async Task<IActionResult> Create(Category category)
+        public async Task<IActionResult> Create(Product product)
         {
-            string name = category.Name.Trim();
-            if (!await _categoryService.IsCategoryNameUniqueAsync(name) && !string.IsNullOrEmpty(name))
-            {
-                ModelState.AddModelError(
-                    nameof(category.Name),
-                    "Category name already exists!");
-            }
-
             if (ModelState.IsValid)
             {
                 try
                 {
-                    category.Name = name;
-
-                    await _categoryService.CreateCategoryAsync(category);
-                    TempData["Success"] = "Category created successfully!";
+                    await _productService.CreateProductAsync(product);
+                    TempData["Success"] = "Product created successfully!";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex)
@@ -50,46 +41,36 @@ namespace BulkyBookWeb.Controllers
                     ModelState.AddModelError("", ex.InnerException?.Message ?? ex.Message);
                 }
             }
-            return View(category);
+            return View(product);
         }
 
         public async Task<IActionResult> Update(int? id)
         {
-            if(id == null || id == 0)
+            if (id == null || id == 0)
             {
                 return NotFound();
             }
 
-            var categories = await _categoryService.GetCategoryByIdAsync(id);
-            if(categories == null)
+            var products = await _productService.GetProductByIdAsync(id);
+            if (products == null)
             {
                 return NotFound();
             }
 
-            return View(categories);
+            return View(products);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Update")]
-        public async Task<IActionResult> Update(Category category)
+        public async Task<IActionResult> Update(Product product)
         {
-            string name = category.Name.Trim();
-            if (!await _categoryService.IsCategoryNameUniqueAsync(name, category.Id))
-            {
-                ModelState.AddModelError(
-                    nameof(category.Name),
-                    "Category name already exists!");
-            }
-
             if (ModelState.IsValid)
             {
                 try
                 {
-                    category.Name = name;
-
-                    await _categoryService.UpdateCategoryAsync(category);
-                    TempData["Update"] = "Category updated successfully!";
+                    await _productService.UpdateProductAsync(product);
+                    TempData["Update"] = "Product updated successfully!";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex)
@@ -97,7 +78,7 @@ namespace BulkyBookWeb.Controllers
                     ModelState.AddModelError("", ex.InnerException?.Message ?? ex.Message);
                 }
             }
-            return View(category);
+            return View(product);
         }
 
         public async Task<IActionResult> Delete(int? id)
@@ -107,13 +88,13 @@ namespace BulkyBookWeb.Controllers
                 return NotFound();
             }
 
-            var categories = await _categoryService.GetCategoryByIdAsync(id);
-            if (categories == null)
+            var products = await _productService.GetProductByIdAsync(id);
+            if (products == null)
             {
                 return NotFound();
             }
 
-            return View(categories);
+            return View(products);
         }
 
         [HttpPost]
@@ -121,8 +102,8 @@ namespace BulkyBookWeb.Controllers
         [ActionName("Delete")]
         public async Task<IActionResult> Delete(int id)
         {
-            var categories = await _categoryService.GetCategoryByIdAsync(id);
-            if (categories == null)
+            var products = await _productService.GetProductByIdAsync(id);
+            if (products == null)
             {
                 return NotFound();
             }
@@ -131,8 +112,8 @@ namespace BulkyBookWeb.Controllers
             {
                 try
                 {
-                    await _categoryService.DeleteCategoryAsync(id);
-                    TempData["Delete"] = "Category deleted successfully!";
+                    await _productService.DeleteProductAsync(id);
+                    TempData["Delete"] = "Product deleted successfully!";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (Exception ex)
@@ -140,7 +121,7 @@ namespace BulkyBookWeb.Controllers
                     ModelState.AddModelError("", ex.InnerException?.Message ?? ex.Message);
                 }
             }
-            return View(categories);
+            return View(products);
         }
     }
 }
